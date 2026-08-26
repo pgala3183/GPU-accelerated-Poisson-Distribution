@@ -1,4 +1,4 @@
-﻿# Unit tests via GoogleTest, fetched at configure time.
+# Unit tests via GoogleTest, fetched at configure time.
 include(FetchContent)
 
 FetchContent_Declare(
@@ -14,7 +14,8 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(tests
     test_main.cpp
-    test_cpu_solvers.cpp)
+    test_cpu_solvers.cpp
+    test_multigrid.cpp)
 
 target_link_libraries(tests PRIVATE
     common

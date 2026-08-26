@@ -1,8 +1,9 @@
-﻿# CPU solver library (Jacobi + Gauss-Seidel) and demo executable.
+# CPU solver library (Jacobi + Gauss-Seidel) and demo executable.
 add_library(cpu_solvers STATIC
     solver.cpp
     jacobi.cpp
-    gauss_seidel.cpp)
+    gauss_seidel.cpp
+    multigrid.cpp)
 
 target_include_directories(cpu_solvers PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(cpu_solvers PUBLIC common)
