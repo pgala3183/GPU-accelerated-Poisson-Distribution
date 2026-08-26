@@ -1,4 +1,4 @@
-# Unit tests via GoogleTest, fetched at configure time.
+﻿# Unit tests via GoogleTest, fetched at configure time.
 include(FetchContent)
 
 FetchContent_Declare(
@@ -13,10 +13,12 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_executable(tests
-    test_main.cpp)
+    test_main.cpp
+    test_cpu_solvers.cpp)
 
 target_link_libraries(tests PRIVATE
     common
+    cpu_solvers
     GTest::gtest_main)
 
 include(GoogleTest)
