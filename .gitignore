@@ -1,0 +1,57 @@
+# --- Build directories ------------------------------------------------------
+/build/
+build*/
+out/
+cmake-build-*/
+
+# --- CMake ------------------------------------------------------------------
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+CTestTestfile.cmake
+install_manifest.txt
+_deps/
+Testing/
+
+# --- Compiled objects / libraries / binaries --------------------------------
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+
+# --- CUDA -------------------------------------------------------------------
+*.ptx
+*.cubin
+*.fatbin
+
+# --- Debug / linker artifacts (MSVC) ----------------------------------------
+*.pdb
+*.ilk
+*.exp
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+
+# --- Editors / OS -----------------------------------------------------------
+.vscode/
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
+
+# --- Results (keep the folder, ignore its contents) -------------------------
+/results/*
+!/results/.gitkeep
