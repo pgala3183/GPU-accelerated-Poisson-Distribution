@@ -61,4 +61,15 @@ SolverResult jacobi(Grid& u, const Grid& f, double tol, int max_iters) {
     return {iter, res, res <= tol};
 }
 
+void jacobi_fixed_iters(Grid& u, const Grid& f, int iters) {
+    const double idx2 = 1.0 / (u.dx * u.dx);
+    const double idy2 = 1.0 / (u.dy * u.dy);
+    const double inv_diag = 1.0 / (2.0 * (idx2 + idy2));
+
+    Grid next = u;
+    for (int s = 0; s < iters; ++s) {
+        jacobi_sweep(u, next, f, idx2, idy2, inv_diag);
+    }
+}
+
 }  // namespace poisson::cpu

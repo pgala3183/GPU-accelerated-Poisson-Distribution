@@ -15,4 +15,7 @@ namespace poisson::cpu {
 //   max_iters safety cap on the number of iterations.
 SolverResult jacobi(Grid& u, const Grid& f, double tol, int max_iters = 500000);
 
+// Run exactly `iters` Jacobi sweeps with no residual checks (for timing).
+void jacobi_fixed_iters(Grid& u, const Grid& f, int iters);
+
 }  // namespace poisson::cpu

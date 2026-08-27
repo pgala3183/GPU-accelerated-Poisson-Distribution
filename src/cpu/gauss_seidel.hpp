@@ -5,20 +5,21 @@
 
 namespace poisson::cpu {
 
-// Red-black Gauss-Seidel iteration for the discrete Poisson problem
-// -laplacian(u) = f with Dirichlet boundary conditions. Same calling contract
-// as jacobi().
+// Red-black Gauss-Seidel for the discrete Poisson problem -laplacian(u) = f
+// with Dirichlet boundary conditions.
 //
-// Red-black ordering updates all "red" points (i + j even) and then all "black"
-// points (i + j odd). Within a colour the updates are independent, so each
-// colour sweep parallelizes cleanly while retaining Gauss-Seidel's
-// substantially faster convergence compared with Jacobi.
+// Each iteration is two parallel colour sweeps:
+//   1. update all "red"   points where (i + j) is even
+//   2. update all "black" points where (i + j) is odd
+//
+// Within a colour the 5-point stencil has no data dependencies, so the passes
+// parallelize with OpenMP today and map onto CUDA kernels in the next phase.
+// Lexicographic GS cannot do that because each update depends on the previous.
 SolverResult gauss_seidel(Grid& u, const Grid& f, double tol,
                           int max_iters = 500000);
 
-// A single red-black Gauss-Seidel sweep over the interior points, updating u in
-// place using the current boundary values. Exposed so the multigrid solver can
-// reuse it as a smoother.
+// One full red-black sweep (red pass then black pass). Exposed so the
+// multigrid solver can reuse it as a smoother.
 void gauss_seidel_sweep(Grid& u, const Grid& f);
 
 }  // namespace poisson::cpu

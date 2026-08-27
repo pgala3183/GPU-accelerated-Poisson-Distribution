@@ -8,9 +8,13 @@ namespace {
 
 constexpr int kCheckInterval = 25;
 
-}  // namespace
-
-void gauss_seidel_sweep(Grid& u, const Grid& f) {
+// One colour of the red-black checkerboard. Points of the same colour are
+// mutually independent for the 5-point stencil, so this loop parallelizes
+// cleanly (and maps directly onto a CUDA kernel in the next phase).
+//
+// color == 0 -> red   (i + j even)
+// color == 1 -> black (i + j odd)
+void update_colour(Grid& u, const Grid& f, int color) {
     const int nx = u.nx;
     const int ny = u.ny;
     const double idx2 = 1.0 / (u.dx * u.dx);
@@ -20,22 +24,28 @@ void gauss_seidel_sweep(Grid& u, const Grid& f) {
     double* U = u.data.data();
     const double* F = f.data.data();
 
-    // color 0 = "red" (i + j even), color 1 = "black" (i + j odd).
-    for (int color = 0; color < 2; ++color) {
 #pragma omp parallel for schedule(static)
-        for (int j = 1; j < ny - 1; ++j) {
-            double* row = U + static_cast<std::size_t>(j) * nx;
-            const double* rowm = row - nx;
-            const double* rowp = row + nx;
-            const double* frow = F + static_cast<std::size_t>(j) * nx;
-            // First interior i (>= 1) whose parity matches this colour.
-            const int istart = 2 - ((j + color) & 1);
-            for (int i = istart; i < nx - 1; i += 2) {
-                row[i] = (idx2 * (row[i - 1] + row[i + 1]) +
-                          idy2 * (rowm[i] + rowp[i]) + frow[i]) * inv_diag;
-            }
+    for (int j = 1; j < ny - 1; ++j) {
+        double* row = U + static_cast<std::size_t>(j) * nx;
+        const double* rowm = row - nx;
+        const double* rowp = row + nx;
+        const double* frow = F + static_cast<std::size_t>(j) * nx;
+        // First interior i (>= 1) whose parity matches this colour.
+        const int istart = 2 - ((j + color) & 1);
+        for (int i = istart; i < nx - 1; i += 2) {
+            row[i] = (idx2 * (row[i - 1] + row[i + 1]) +
+                      idy2 * (rowm[i] + rowp[i]) + frow[i]) * inv_diag;
         }
     }
+}
+
+}  // namespace
+
+void gauss_seidel_sweep(Grid& u, const Grid& f) {
+    // Red pass, then black pass. Unlike lexicographic GS, there are no
+    // within-colour data dependencies — required groundwork for CUDA.
+    update_colour(u, f, /*red=*/0);
+    update_colour(u, f, /*black=*/1);
 }
 
 SolverResult gauss_seidel(Grid& u, const Grid& f, double tol, int max_iters) {

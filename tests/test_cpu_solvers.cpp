@@ -114,8 +114,9 @@ TEST(CpuSolvers, JacobiAndGaussSeidelAgree) {
     EXPECT_LT(poisson::interior_rms_diff(uj, ug), 1e-6);
 }
 
-// Benchmark-style comparison (informational, not asserted): show that
-// Gauss-Seidel needs far fewer iterations than Jacobi to converge at n=256.
+// Benchmark-style comparison: show that red-black Gauss-Seidel still needs
+// fewer iterations than Jacobi (RB-GS converges differently from lexicographic
+// GS, but must not degrade toward Jacobi).
 TEST(CpuSolvers, IterationCountJacobiVsGaussSeidel) {
     const int n = 256;
     const SolveInfo& jac = CachedSolve("Jacobi", kJacobi, n);
@@ -134,5 +135,9 @@ TEST(CpuSolvers, IterationCountJacobiVsGaussSeidel) {
 
     RecordProperty("jacobi_iterations", jac.result.iterations);
     RecordProperty("gauss_seidel_iterations", gs.result.iterations);
-    SUCCEED();
+
+    // Red-black GS should still be substantially faster than Jacobi (~2x).
+    ASSERT_GT(gs.result.iterations, 0);
+    EXPECT_LT(gs.result.iterations * 3 / 2, jac.result.iterations)
+        << "red-black Gauss-Seidel iteration count degraded toward Jacobi";
 }
