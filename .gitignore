@@ -3,8 +3,9 @@
 build*/
 out/
 cmake-build-*/
+/cmake-build-*/
 
-# --- CMake ------------------------------------------------------------------
+# --- CMake (in-source debris) -----------------------------------------------
 CMakeCache.txt
 CMakeFiles/
 CMakeUserPresets.json
@@ -13,6 +14,7 @@ CTestTestfile.cmake
 install_manifest.txt
 _deps/
 Testing/
+compile_commands.json
 
 # --- Compiled objects / libraries / binaries --------------------------------
 *.o
@@ -26,16 +28,17 @@ Testing/
 *.exe
 *.out
 *.app
+*.exp
+*.pdb
+*.ilk
 
 # --- CUDA -------------------------------------------------------------------
 *.ptx
 *.cubin
 *.fatbin
-
-# --- Debug / linker artifacts (MSVC) ----------------------------------------
-*.pdb
-*.ilk
-*.exp
+*.ncu-rep
+*.nsys-rep
+*.qdrep
 
 # --- Python -----------------------------------------------------------------
 __pycache__/
@@ -52,6 +55,12 @@ venv/
 .DS_Store
 Thumbs.db
 
-# --- Results (keep the folder, ignore its contents) -------------------------
-/results/*
+# --- Results: keep docs-quality assets elsewhere; ignore local run output ---
+# CSV / logs / profiler dumps from local benchmark runs
+/results/**
 !/results/.gitkeep
+!/results/optimization_log.md
+
+# Final plots + demo images for the README live in docs/ (tracked).
+# Do not commit regenerable CSVs:
+*.csv
